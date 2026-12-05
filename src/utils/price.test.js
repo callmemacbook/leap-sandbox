@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { discountedRent, totalPaid } from './price';
+import { discountedRent, lateFee, totalPaid } from './price';
 
 describe('discountedRent', () => {
   it('applies the discount', () => {
@@ -22,5 +22,31 @@ describe('discountedRent', () => {
 describe('totalPaid', () => {
   it('adds the payment amounts', () => {
     expect(totalPaid([{ amount: 100 }, { amount: 250 }])).toBe(350);
+  });
+});
+
+describe('lateFee', () => {
+  it('has no fee when paid on time', () => {
+    expect(lateFee(1000, 0)).toBe(0);
+  });
+
+  it('charges 5% for 1 day late', () => {
+    expect(lateFee(1000, 1)).toBe(50);
+  });
+
+  it('charges 5% for 5 days late', () => {
+    expect(lateFee(1000, 5)).toBe(50);
+  });
+
+  it('charges 10% for more than 5 days late', () => {
+    expect(lateFee(1000, 6)).toBe(100);
+  });
+
+  it('rounds to 2 decimals', () => {
+    expect(lateFee(999.99, 3)).toBe(50);
+  });
+
+  it('rejects negative days', () => {
+    expect(() => lateFee(1000, -1)).toThrow("Days late can't be negative");
   });
 });

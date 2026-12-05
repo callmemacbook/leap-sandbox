@@ -13,3 +13,15 @@ export function discountedRent(rent, discountPercent = 0) {
 export function totalPaid(payments) {
   return payments.reduce((sum, p) => sum + p.amount, 0);
 }
+
+/** Late fee: none on time, 5% of the rent for 1-5 days late, 10% after that. */
+export function lateFee(rent, daysLate = 0) {
+  if (daysLate < 0) {
+    throw new Error("Days late can't be negative");
+  }
+  if (daysLate === 0) {
+    return 0;
+  }
+  const percent = daysLate <= 5 ? 5 : 10;
+  return Math.round(rent * percent) / 100;
+}
